@@ -1,0 +1,101 @@
+{
+  "currency": "IDR",
+  "plans": [
+    {
+      "id": "starter",
+      "name": "Starter",
+      "description": "Untuk kedai baru yang ingin merapikan kasir, stok bahan, dan catatan keuangan harian.",
+      "prices": { "1": 99000, "12": 990000 },
+      "max_branches": 1,
+      "entitlements": {
+        "online_store_qr": false,
+        "kds": false,
+        "delivery_biteship": false,
+        "vouchers_promo": false,
+        "suppliers_po": false,
+        "whatsapp_bot": true,
+        "ai_assistant": true,
+        "financial_export": true
+      },
+      "features": [
+        "1 Cabang Usaha",
+        "Kasir cepat, cetak struk 58mm & tetap jalan saat Wi-Fi mati",
+        "Potong stok bahan otomatis sesuai resep",
+        "AI Assistant & scan foto nota belanja (OCR)",
+        "Asisten WhatsApp pemilik & laporan Excel"
+      ]
+    },
+    {
+      "id": "pro",
+      "name": "Pro Business",
+      "description": "Pilihan lengkap untuk kafe dan resto operasional penuh dengan QR meja dan pesan antar.",
+      "prices": { "1": 149000, "12": 1490000 },
+      "max_branches": 3,
+      "entitlements": {
+        "online_store_qr": true,
+        "kds": true,
+        "delivery_biteship": true,
+        "vouchers_promo": true,
+        "suppliers_po": false,
+        "whatsapp_bot": true,
+        "ai_assistant": true,
+        "financial_export": true
+      },
+      "features": [
+        "Hingga 3 Cabang Usaha",
+        "Toko Online, Scan QR Meja & Pesan Antar GoSend/Grab",
+        "Layar Pesanan Dapur / Barista (KDS)",
+        "Voucher diskon, saran promo jam sepi & banner toko",
+        "AI Assistant, scan bon OCR & laporan Excel"
+      ]
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "description": "Untuk bisnis yang sedang ekspansi cabang, tim, dan automasi pengadaan stok supplier.",
+      "prices": { "1": 249000, "12": 2490000 },
+      "max_branches": 5,
+      "entitlements": {
+        "online_store_qr": true,
+        "kds": true,
+        "delivery_biteship": true,
+        "vouchers_promo": true,
+        "suppliers_po": true,
+        "whatsapp_bot": true,
+        "ai_assistant": true,
+        "financial_export": true
+      },
+      "features": [
+        "Hingga 5 Cabang Usaha",
+        "Semua fitur Pro Business",
+        "Modul Supplier & kirim Purchase Order ke WhatsApp Supplier",
+        "Multi-Agent AI untuk operasional harian",
+        "Laporan cabang & keuangan lengkap"
+      ]
+    },
+    {
+      "id": "enterprise",
+      "name": "Enterprise Scale",
+      "description": "Untuk jaringan outlet besar dan franchise dengan cabang tanpa batas.",
+      "prices": { "1": 399000, "12": 3990000 },
+      "max_branches": null,
+      "entitlements": {
+        "online_store_qr": true,
+        "kds": true,
+        "delivery_biteship": true,
+        "vouchers_promo": true,
+        "suppliers_po": true,
+        "whatsapp_bot": true,
+        "ai_assistant": true,
+        "financial_export": true
+      },
+      "features": [
+        "Cabang & Gudang Tanpa Batas",
+        "Semua fitur Growth & Multi-Vendor PO",
+        "Integrasi WhatsApp WAHA & Gateway pembayaran mandiri",
+        "Multi-Agent AI prioritas tinggi",
+        "Dukungan khusus & pendampingan operasional"
+      ]
+    }
+  ]
+}

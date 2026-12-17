@@ -1,0 +1,190 @@
+# =========================================================
+#  ENVIRONMENT & SECRETS  (JANGAN PERNAH commit kredensial)
+# =========================================================
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+.envrc
+secrets/
+*.secret
+*.secrets
+
+# Private keys, sertifikat & credential files
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+service-account*.json
+*-service-account.json
+credentials.json
+client_secret*.json
+token.json
+.netrc
+.npmrc
+.pypirc
+
+# Firebase / Google config (berisi API key project)
+google-services.json
+GoogleService-Info.plist
+
+# Apple signing / provisioning
+*.mobileprovision
+*.provisionprofile
+*.certSigningRequest
+AuthKey_*.p8
+
+# =========================================================
+#  NODE / NEXT.JS  (frontend)
+# =========================================================
+node_modules/
+.pnp
+.pnp.*
+.next/
+out/
+frontend/build/
+.vercel/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+coverage/
+
+# =========================================================
+#  PYTHON / FASTAPI  (backend)
+# =========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+*.sqlite
+*.sqlite3
+*.db
+
+# =========================================================
+#  STORAGE, UPLOADS, DUMPS & LOGS
+# =========================================================
+/storage/
+backend/storage/receipts/*
+!backend/storage/receipts/.gitkeep
+backend/storage/reports/*
+!backend/storage/reports/.gitkeep
+backend/storage/logos/*
+!backend/storage/logos/.gitkeep
+backend/storage/products/*
+!backend/storage/products/.gitkeep
+*.rdb
+dump.rdb
+*.log
+logs/
+*.sql.gz
+*.dump
+*.bak
+backup/
+backups/
+
+# =========================================================
+#  ANDROID  (Android/MitraStore)
+# =========================================================
+.gradle/
+.kotlin/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+*.hprof
+*.iml
+.navigation/
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+# Jangan ignore gradle wrapper jar (dibutuhkan untuk build)
+!gradle/wrapper/gradle-wrapper.jar
+
+# =========================================================
+#  iOS / SWIFT  (IOS/TestApp)
+# =========================================================
+.build/
+.bsp/
+/IOS/**/xtool/
+Packages/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+.swiftpm/
+Pods/
+Carthage/Build/
+*.ipa
+*.dSYM
+*.dSYM.zip
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# =========================================================
+#  OS & EDITOR
+# =========================================================
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.history/
+
+# =========================================================
+#  TOOLS / AI AGENT
+# =========================================================
+.taste-skill/
+.gemini/
+.cursor/
+.claude/
+*.tmp
+*.temp
+tmp/
+temp/

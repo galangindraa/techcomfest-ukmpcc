@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "7MXY26QY7H.com.example.TestApp"
+        ],
+        "components": [
+          {
+            "/": "/store/*",
+            "comment": "Open MITRA store and table QR URLs directly in the iOS app"
+          }
+        ]
+      }
+    ]
+  }
+}

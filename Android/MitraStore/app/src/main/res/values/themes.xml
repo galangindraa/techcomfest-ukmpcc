@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MitraStore" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F2F2F7</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

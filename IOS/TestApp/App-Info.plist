@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Kamera digunakan untuk memindai QR Code meja di kedai kopi.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lokasi digunakan untuk menentukan titik alamat pengantaran pesanan Anda di peta.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.example.TestApp.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mitrastore</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
