@@ -90,17 +90,139 @@ Pemilik bisa bertanya atau mencatat transaksi lewat WhatsApp, dan diproses oleh 
 
 ## 🏗️ Arsitektur
 
+MITRA terdiri dari **4 lapisan**: aplikasi klien (web, Android, iOS, WhatsApp), **backend API** sebagai pusat logika bisnis, **lapisan Multi-Agent AI**, serta **penyimpanan data dan layanan pihak ketiga**.
+
+### 1. Gambaran Umum Sistem
+
+```mermaid
+flowchart TB
+    subgraph CLIENT["Lapisan Klien"]
+        direction LR
+        POS["Dashboard Pemilik & Kasir<br/>Next.js /pos"]
+        STORE["Toko Online & QR Meja<br/>Next.js /store"]
+        KDS["Layar Dapur<br/>Next.js /kds"]
+        AND["Aplikasi Android<br/>Kotlin + Compose"]
+        IOS["Aplikasi iOS<br/>SwiftUI"]
+        WAU["Pemilik via WhatsApp"]
+    end
+
+    subgraph VERCEL["Frontend - Vercel"]
+        PROXY["Next.js Rewrites<br/>/api/v1/* dan /storage/*"]
+    end
+
+    subgraph BACKEND["Backend - FastAPI Python 3.12"]
+        direction TB
+        ROUTER["API Router v1<br/>auth, pos, inventory, finance, ai,<br/>fraud, store, payments, delivery, dll."]
+        GUARD["Keamanan<br/>JWT, Role, Tenant, Paket Langganan"]
+        SVC["Service Layer<br/>logika bisnis"]
+        REPO["Repository Layer<br/>akses data per tenant"]
+        AGENT["Multi-Agent AI<br/>LangGraph"]
+    end
+
+    subgraph DATA["Penyimpanan"]
+        DB[("MySQL 8<br/>SQLAlchemy async")]
+        RD[("Redis<br/>cache")]
+        FILE["Fivemanage<br/>foto menu, logo, nota"]
+    end
+
+    subgraph EXT["Layanan Pihak Ketiga"]
+        GEM["Google Gemini<br/>LLM + Vision OCR"]
+        MID["Midtrans<br/>pembayaran"]
+        BIT["Biteship<br/>GoSend / GrabExpress"]
+        WAHA["WAHA / WhatsApp Cloud API"]
+        GOO["Google OAuth"]
+        SMTP["SMTP Email"]
+    end
+
+    POS --> PROXY
+    STORE --> PROXY
+    KDS --> PROXY
+    PROXY --> ROUTER
+    AND --> ROUTER
+    IOS --> ROUTER
+    WAU --> WAHA --> ROUTER
+
+    ROUTER --> GUARD --> SVC --> REPO --> DB
+    ROUTER --> AGENT
+    AGENT --> SVC
+    AGENT --> GEM
+    SVC --> RD
+    SVC --> FILE
+    SVC --> MID
+    SVC --> BIT
+    SVC --> WAHA
+    SVC --> GOO
+    SVC --> SMTP
+```
+
+| Lapisan | Komponen | Peran |
+|---|---|---|
+| **Klien** | Next.js (dashboard `/pos`, toko `/store`, dapur `/kds`), Android, iOS, WhatsApp | Antarmuka untuk pemilik, kasir, dapur, dan pelanggan |
+| **Gateway** | Next.js Rewrites di Vercel | Meneruskan `/api/v1/*` dan `/storage/*` ke backend, sehingga browser cukup memanggil domain frontend (tanpa masalah CORS) |
+| **API** | FastAPI Router v1 | Endpoint REST per modul bisnis (auth, pos, inventory, finance, ai, fraud, store, payments, delivery, vouchers, branches, attendance, whatsapp, dll.) |
+| **Keamanan** | `dependencies.py` | Validasi token JWT, hak akses per role (Owner/Manager/Staff), isolasi data per tenant, dan pengecekan fitur sesuai paket langganan |
+| **Service** | `app/services/` | Logika bisnis: potong stok sesuai resep, pembukuan, deteksi fraud, pembayaran, pengiriman |
+| **Repository** | `app/repositories/` | Query database yang selalu difilter berdasarkan `tenant_id` |
+| **AI** | `app/agents/` (LangGraph + Gemini) | Memahami bahasa natural lalu mengeksekusi tindakan lewat service yang sama |
+| **Data** | MySQL, Redis, Fivemanage | Data transaksional, cache, dan file gambar |
+
+### 2. Alur Multi-Agent AI
+
+Setiap pesan dari menu **Asisten AI** atau **WhatsApp** diproses oleh graf LangGraph berikut:
+
 ```mermaid
 flowchart LR
-    W["Web Dashboard & Toko Online<br/>Next.js"] --> API
-    A["Aplikasi Android<br/>Kotlin"] --> API
-    I["Aplikasi iOS<br/>SwiftUI"] --> API
-    WA["WhatsApp"] --> API
-    API["Backend FastAPI"] --> AG["Multi-Agent LangGraph<br/>Google Gemini"]
-    API --> DB[("MySQL")]
-    API --> R[("Redis")]
-    API --> EXT["Midtrans · Biteship"]
+    MSG["Pesan pengguna<br/>teks / foto nota"] --> ORC["Orchestrator<br/>Gemini mengklasifikasi intent<br/>dan mengekstrak data"]
+    ORC -->|"finance_expense / income"| FIN["Finance Agent"]
+    ORC -->|"inventory_*"| INV["Inventory Agent"]
+    ORC -->|"reporting_summary"| REP["Reporting Agent"]
+    ORC -->|"fraud_audit"| FRA["Fraud Agent"]
+    ORC -->|"procurement / approval"| SUP["Supplier Agent"]
+    ORC -->|"general_chat"| GEN["General Agent<br/>sapaan & tips bisnis"]
+    FIN --> APR{"Perlu<br/>persetujuan?"}
+    SUP --> APR
+    APR -->|"Ya"| CONF["Minta konfirmasi pemilik"]
+    APR -->|"Tidak"| RES["Jawaban ke pengguna"]
+    INV --> RES
+    REP --> RES
+    FRA --> RES
+    GEN --> RES
+    CONF --> RES
 ```
+
+1. **Orchestrator** mengirim pesan ke Gemini untuk menentukan *intent* (misalnya `finance_expense`) dan mengekstrak entitas seperti nama barang, jumlah, nominal, dan kategori. Kalau ada foto nota, **Gemini Vision** membaca isinya (OCR).
+2. **Router** meneruskan ke agen spesialis sesuai intent.
+3. **Agen spesialis** memanggil *tools* yang terhubung ke service layer, jadi aturan bisnis dan isolasi tenant tetap berlaku sama seperti saat lewat dashboard.
+4. Tindakan yang mengubah data penting (catat transaksi, buat purchase order) ditandai **`requires_approval`** dan baru disimpan setelah pemilik mengonfirmasi.
+5. Setiap agen menghasilkan jawaban dalam format Markdown yang mudah dibaca.
+
+### 3. Alur Pesanan Pelanggan (QR Meja hingga Dapur)
+
+```mermaid
+sequenceDiagram
+    actor P as Pelanggan
+    participant S as Toko Online / App
+    participant B as Backend
+    participant M as Midtrans
+    participant K as Kasir & KDS
+    P->>S: Scan QR meja, pilih menu
+    S->>B: Buat pesanan
+    B->>M: Minta transaksi pembayaran
+    M-->>P: Halaman bayar (QRIS, e-wallet, VA)
+    M-->>B: Notifikasi pembayaran berhasil
+    B->>B: Simpan pesanan, potong stok sesuai resep
+    K->>B: Cek pesanan baru berkala (polling 5-8 detik)
+    B-->>K: Pesanan muncul di Pesanan Online & layar dapur
+```
+
+### 4. Prinsip Desain
+
+- **Multi-tenant**: satu sistem melayani banyak usaha, dan setiap tabel bisnis punya `tenant_id` yang selalu difilter di repository.
+- **Multi-cabang**: data stok, transaksi, dan karyawan bisa dipisah per cabang.
+- **Berlapis (layered)**: Router → Service → Repository, sehingga dashboard, aplikasi mobile, WhatsApp, dan agen AI memakai logika bisnis yang sama.
+- **Fitur berdasarkan paket**: akses fitur (Toko Online, KDS, Supplier, dll.) dikunci di backend sesuai paket langganan (Starter / Pro / Growth).
+- **Async penuh**: FastAPI + SQLAlchemy async supaya banyak request dan panggilan AI bisa berjalan bersamaan.
+- **Keamanan**: password di-hash, autentikasi JWT dengan refresh token, login Google OAuth, kredensial Midtrans milik merchant dienkripsi, dan log otomatis menyamarkan data sensitif.
 
 ## 🛠️ Teknologi
 
